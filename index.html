@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UneNews - Telecomunicaciones e Informática</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+
+        .search-container {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: 2px solid #e1e8ed;
+            border-radius: 50px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn.active,
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .news-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        .news-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .news-category {
+            display: inline-block;
+            padding: 6px 16px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .news-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .news-summary {
+            color: #5a6c7d;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .news-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #95a5a6;
+            margin-bottom: 15px;
+        }
+
+        .read-more {
+            display: inline-block;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .read-more:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 50px;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .news-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .news-card {
+                padding: 20px;
+            }
+
+            .filter-tabs {
+                gap: 8px;
+            }
+
+            .tab-btn {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .news-card {
+                padding: 15px;
+            }
+
+            .news-title {
+                font-size: 1.2rem;
+            }
+
+            .filter-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .tab-btn {
+                width: 100%;
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>UneTechNews</h1>
+            <p class="subtitle">Noticias actuales de Telecomunicaciones e Informática</p>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Buscar noticias..." id="searchInput">
+                <button class="search-btn" id="searchBtn">🔍</button>
+            </div>
+        </header>
+
+        <div class="filter-tabs">
+            <button class="tab-btn active" data-category="all">Todas</button>
+            <button class="tab-btn" data-category="telecomunicaciones">Telecomunicaciones</button>
+            <button class="tab-btn" data-category="informatica">Informática</button>
+            <button class="tab-btn" data-category="ia">Inteligencia Artificial</button>
+            <button class="tab-btn" data-category="ciberseguridad">Ciberseguridad</button>
+        </div>
+
+        <div id="newsContainer" class="news-grid">
+            <div class="loading">
+                <div class="spinner"></div>
+                Cargando noticias actuales...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de noticias simuladas (en una aplicación real, esto vendría de una API)
+        const newsData = [
+            {
+                id: 1,
+                title: "5G y Edge Computing: La Revolución de las Redes Inteligentes",
+                summary: "Las redes 5G combinadas con edge computing están transformando la forma en que procesamos datos, reduciendo la latencia y mejorando la eficiencia en aplicaciones críticas.",
+                category: "telecomunicaciones",
+                date: "2025-09-09",
+                author: "Dr. Ana Martínez"
+            },
+            {
+                id: 2,
+                title: "Nuevos Avances en Quantum Computing: IBM Presenta su Chip de 1000 Qubits",
+                summary: "IBM anuncia un breakthrough en computación cuántica con su nuevo procesador que promete revolucionar el procesamiento de datos complejos y la criptografía.",
+                category: "informatica",
+                date: "2025-09-08",
+                author: "Carlos Rodríguez"
+            },
+            {
+                id: 3,
+                title: "ChatGPT-5 y el Futuro de la IA Generativa en Telecomunicaciones",
+                summary: "La integración de IA avanzada en sistemas de telecomunicaciones está optimizando redes y mejorando la experiencia del usuario de manera sin precedentes.",
+                category: "ia",
+                date: "2025-09-10",
+                author: "María González"
+            },
+            {
+                id: 4,
+                title: "Ciberseguridad en IoT: Nuevos Protocolos de Protección",
+                summary: "Con el crecimiento exponencial de dispositivos IoT, surgen nuevos desafíos de seguridad que requieren protocolos innovadores de protección y encriptación.",
+                category: "ciberseguridad",
+                date: "2025-09-07",
+                author: "Ing. Luis Fernández"
+            },
+            {
+                id: 5,
+                title: "Fibra Óptica Cuántica: El Futuro de las Comunicaciones Seguras",
+                summary: "Investigadores desarrollan nueva tecnología de fibra óptica que utiliza principios cuánticos para garantizar comunicaciones completamente seguras e inviolables.",
+                category: "telecomunicaciones",
+                date: "2025-09-09",
+                author: "Dra. Elena Vargas"
+            },
+            {
+                id: 6,
+                title: "Arquitecturas Cloud-Native: Microservicios y Contenedores en 2025",
+                summary: "Las nuevas arquitecturas cloud-native están redefiniendo el desarrollo de software, ofreciendo mayor escalabilidad y eficiencia en el despliegue de aplicaciones.",
+                category: "informatica",
+                date: "2025-09-08",
+                author: "Roberto Silva"
+            },
+            {
+                id: 7,
+                title: "Machine Learning en Redes de Telecomunicaciones: Optimización Automática",
+                summary: "Los algoritmos de ML están siendo implementados para la optimización automática de redes, mejorando el rendimiento y reduciendo costos operativos.",
+                category: "ia",
+                date: "2025-09-10",
+                author: "Ing. Patricia López"
+            },
+            {
+                id: 8,
+                title: "Zero Trust Security: Nuevo Paradigma en Seguridad Corporativa",
+                summary: "El modelo Zero Trust se consolida como el estándar de seguridad para empresas, eliminando la confianza implícita en redes corporativas.",
+                category: "ciberseguridad",
+                date: "2025-09-09",
+                author: "Dr. Miguel Herrera"
+            }
+        ];
+
+        let currentCategory = 'all';
+        let currentSearch = '';
+
+        // Elementos DOM
+        const newsContainer = document.getElementById('newsContainer');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+
+        // Función para formatear fecha
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('es-ES', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+
+        // Función para renderizar noticias
+        function renderNews(news) {
+            if (news.length === 0) {
+                newsContainer.innerHTML = `
+                    <div class="no-results">
+                        <h3>No se encontraron noticias</h3>
+                        <p>Intenta con otros términos de búsqueda o categoría</p>
+                    </div>
+                `;
+                return;
+            }
+
+            newsContainer.innerHTML = news.map((item, index) => `
+                <div class="news-card" style="animation-delay: ${index * 0.1}s">
+                    <div class="news-category">${getCategoryName(item.category)}</div>
+                    <h3 class="news-title">${item.title}</h3>
+                    <p class="news-summary">${item.summary}</p>
+                    <div class="news-meta">
+                        <span>Por ${item.author}</span>
+                        <span>${formatDate(item.date)}</span>
+                    </div>
+                    <a href="#" class="read-more" onclick="readMore(${item.id})">Leer más</a>
+                </div>
+            `).join('');
+        }
+
+        // Función para obtener nombre de categoría
+        function getCategoryName(category) {
+            const names = {
+                'telecomunicaciones': 'Telecomunicaciones',
+                'informatica': 'Informática',
+                'ia': 'IA',
+                'ciberseguridad': 'Ciberseguridad'
+            };
+            return names[category] || category;
+        }
+
+        // Función para filtrar noticias
+        function filterNews() {
+            let filteredNews = newsData;
+
+            // Filtrar por categoría
+            if (currentCategory !== 'all') {
+                filteredNews = filteredNews.filter(news => news.category === currentCategory);
+            }
+
+            // Filtrar por búsqueda
+            if (currentSearch) {
+                filteredNews = filteredNews.filter(news => 
+                    news.title.toLowerCase().includes(currentSearch.toLowerCase()) ||
+                    news.summary.toLowerCase().includes(currentSearch.toLowerCase())
+                );
+            }
+
+            renderNews(filteredNews);
+        }
+
+        // Event listeners para tabs
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remover clase active de todos los botones
+                tabBtns.forEach(b => b.classList.remove('active'));
+                // Agregar clase active al botón clickeado
+                btn.classList.add('active');
+                
+                currentCategory = btn.dataset.category;
+                filterNews();
+            });
+        });
+
+        // Event listeners para búsqueda
+        searchInput.addEventListener('input', (e) => {
+            currentSearch = e.target.value;
+            filterNews();
+        });
+
+        searchBtn.addEventListener('click', () => {
+            currentSearch = searchInput.value;
+            filterNews();
+        });
+
+        // Enter key para búsqueda
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                currentSearch = searchInput.value;
+                filterNews();
+            }
+        });
+
+        // Función para simular lectura completa
+        function readMore(id) {
+            const news = newsData.find(n => n.id === id);
+            alert(`Abriendo artículo: "${news.title}"\n\nEn una aplicación real, esto abriría el artículo completo.`);
+        }
+
+        // Inicializar la aplicación
+        function init() {
+            setTimeout(() => {
+                filterNews();
+            }, 1500); // Simular carga
+        }
+
+        // Inicializar cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', init);
+
+        // Agregar efecto de parallax suave al scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('body');
+            const speed = scrolled * 0.5;
+            parallax.style.backgroundPosition = `center ${speed}px`;
+        });
+    </script>
+</body>
+</html>
